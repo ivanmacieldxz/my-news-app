@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id               String   @id @default(uuid())
+  clerkUserId      String   @unique
+  email            String   @unique
+  topicsOfInterest String[]
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  interactions UserArticleInteraction[]
+}
+
+model SavedArticle {
+  id           String   @id // El hash o URL de la noticia
+  title        String
+  url          String
+  imageUrl     String?
+  sourceName   String
+  publishedAt  DateTime
+
+  interactions UserArticleInteraction[]
+}
+
+model UserArticleInteraction {
+  id         String    @id @default(uuid())
+  userId     String
+  articleId  String
+  isFavorite Boolean   @default(false)
+  savedAt    DateTime?
+  readAt     DateTime?
+
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  article SavedArticle @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, articleId])
+}
