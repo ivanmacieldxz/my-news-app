@@ -1,0 +1,31 @@
+import Link from 'next/link';
+import { ThemeToggle } from '@/components/theme-toggle';
+import { UserButton, SignedIn, SignedOut, SignInButton } from '@clerk/nextjs';
+import { Newspaper } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+
+export function Header() {
+  return (
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="container mx-auto flex h-16 items-center px-4 justify-between">
+        <Link href="/" className="flex items-center space-x-2">
+          <Newspaper className="h-6 w-6 text-primary" />
+          <span className="font-bold text-lg hidden sm:inline-block tracking-tight">
+            My News Feed
+          </span>
+        </Link>
+        <div className="flex items-center space-x-4">
+          <ThemeToggle />
+          <SignedIn>
+            <UserButton afterSignOutUrl="/" />
+          </SignedIn>
+          <SignedOut>
+            <SignInButton mode="modal">
+              <Button variant="default" size="sm" className="rounded-full">Ingresar</Button>
+            </SignInButton>
+          </SignedOut>
+        </div>
+      </div>
+    </header>
+  );
+}
