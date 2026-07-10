@@ -21,7 +21,11 @@ const CATEGORIES = [
   "Entertainment",
 ];
 
-export function FeedClient() {
+interface FeedClientProps {
+  isLoggedIn?: boolean;
+}
+
+export function FeedClient({ isLoggedIn = false }: FeedClientProps) {
   const [activeTab, setActiveTab] = useState("titulares");
 
   // States for Top Headlines
@@ -226,16 +230,26 @@ export function FeedClient() {
     );
   };
 
+  const renderAuthRequiredMessage = (title: string, description: string) => (
+    <div className="flex flex-col items-center justify-center py-20 text-muted-foreground border-2 border-dashed rounded-lg">
+      <h3 className="text-xl font-semibold text-foreground mb-2">{title}</h3>
+      <p className="text-center max-w-sm mb-6">{description}</p>
+      <a href="/sign-in" className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+        Iniciar Sesión
+      </a>
+    </div>
+  );
+
   return (
     <div className="space-y-6">
       <Tabs defaultValue="titulares" onValueChange={setActiveTab} className="flex flex-col w-full">
-        <div className="w-full overflow-x-auto scrollbar-hide mb-6 border-b">
-          <TabsList className="flex w-max min-w-full bg-transparent border-0 p-0 mb-[-1px] justify-start">
-            <TabsTrigger value="titulares" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-2">Titulares</TabsTrigger>
-            <TabsTrigger value="parati" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-2">Para Ti</TabsTrigger>
-            <TabsTrigger value="busqueda" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-2">Búsqueda</TabsTrigger>
-            <TabsTrigger value="favoritos" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-2">Favoritos</TabsTrigger>
-            <TabsTrigger value="historial" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-2">Historial</TabsTrigger>
+        <div className="w-full overflow-x-auto overflow-y-hidden scrollbar-hide mb-6 border-b">
+          <TabsList className="flex w-max min-w-full bg-transparent border-0 p-0 mb-[-1px] justify-start h-12 items-end">
+            <TabsTrigger value="titulares" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-2 h-10">Titulares</TabsTrigger>
+            <TabsTrigger value="parati" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-2 h-10">Para Ti</TabsTrigger>
+            <TabsTrigger value="busqueda" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-2 h-10">Búsqueda</TabsTrigger>
+            <TabsTrigger value="favoritos" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-2 h-10">Favoritos</TabsTrigger>
+            <TabsTrigger value="historial" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-2 h-10">Historial</TabsTrigger>
           </TabsList>
         </div>
 
@@ -256,7 +270,9 @@ export function FeedClient() {
         </TabsContent>
 
         <TabsContent value="parati" className="space-y-6 mt-0 w-full focus-visible:outline-none">
-          {renderArticleGrid(personalized, loadingPersonalized, "No se encontraron noticias. Revisa tus tópicos de interés en tu perfil.")}
+          {!isLoggedIn 
+            ? renderAuthRequiredMessage("Feed Personalizado", "Inicia sesión para configurar tus tópicos de interés y descubrir noticias curadas especialmente para ti.") 
+            : renderArticleGrid(personalized, loadingPersonalized, "No se encontraron noticias. Revisa tus tópicos de interés en tu perfil.")}
         </TabsContent>
 
         <TabsContent value="busqueda" className="space-y-6 mt-0 w-full focus-visible:outline-none">
@@ -285,11 +301,15 @@ export function FeedClient() {
         </TabsContent>
 
         <TabsContent value="favoritos" className="space-y-6 mt-0 w-full focus-visible:outline-none">
-          {renderArticleGrid(favorites, loadingFavorites, "Aún no has guardado ningún artículo favorito.")}
+          {!isLoggedIn 
+            ? renderAuthRequiredMessage("Tus Favoritos", "Inicia sesión para poder guardar noticias y leerlas más tarde en cualquier dispositivo.")
+            : renderArticleGrid(favorites, loadingFavorites, "Aún no has guardado ningún artículo favorito.")}
         </TabsContent>
 
         <TabsContent value="historial" className="space-y-6 mt-0 w-full focus-visible:outline-none">
-          {renderArticleGrid(history, loadingHistory, "Aún no has leído ningún artículo.")}
+          {!isLoggedIn 
+            ? renderAuthRequiredMessage("Historial de Lectura", "Inicia sesión para llevar un registro automático de todos los artículos que has leído.")
+            : renderArticleGrid(history, loadingHistory, "Aún no has leído ningún artículo.")}
         </TabsContent>
       </Tabs>
     </div>

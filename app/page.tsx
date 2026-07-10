@@ -17,7 +17,7 @@ export default async function Home() {
         </p>
       </div>
 
-      <FeedClient key={userId ?? "guest"} />
+      <FeedClient key={userId ?? "guest"} isLoggedIn={!!userId} />
     </div>
   );
 }
