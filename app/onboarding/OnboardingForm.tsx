@@ -6,9 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 
-const AVAILABLE_TOPICS = [
-  "Technology", "Business", "Sports", "Science", "Health", "Entertainment"
-];
+import { NEWS_CATEGORIES } from "@/lib/constants";
+
+const AVAILABLE_TOPICS = NEWS_CATEGORIES.filter(cat => cat !== "General");
 
 export function OnboardingForm() {
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);

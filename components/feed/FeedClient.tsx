@@ -10,16 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2Icon, SearchIcon, Bookmark, History } from "lucide-react";
 import { toast } from "sonner";
-
-const CATEGORIES = [
-  "General",
-  "Technology",
-  "Business",
-  "Sports",
-  "Science",
-  "Health",
-  "Entertainment",
-];
+import { NEWS_CATEGORIES } from "@/lib/constants";
 
 interface FeedClientProps {
   isLoggedIn?: boolean;
@@ -255,7 +246,7 @@ export function FeedClient({ isLoggedIn = false }: FeedClientProps) {
 
         <TabsContent value="titulares" className="space-y-6 mt-0 w-full focus-visible:outline-none">
           <div className="flex overflow-x-auto pb-2 space-x-2 scrollbar-hide">
-            {CATEGORIES.map((cat) => (
+            {NEWS_CATEGORIES.map((cat) => (
               <Button
                 key={cat}
                 variant={activeCategory === cat ? "default" : "outline"}
