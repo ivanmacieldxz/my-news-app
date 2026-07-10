@@ -2,6 +2,8 @@
 
 Una aplicación web moderna para explorar noticias por categorías, descubrir contenido personalizado basado en tus intereses y gestionar tus lecturas y favoritos.
 
+🌍 **Live Demo:** [https://my-news-feed-ivanmacieldxzs-projects.vercel.app/](https://my-news-feed-ivanmacieldxzs-projects.vercel.app/)
+
 ## 🚀 Características Principales
 
 - **Feed Principal y Personalizado**: Explora noticias por categorías generales o recibe un feed "Para Ti" basado en tus tópicos de interés.
