@@ -23,7 +23,7 @@ const CATEGORIES = [
 
 export function FeedClient() {
   const [activeTab, setActiveTab] = useState("titulares");
-  
+
   // States for Top Headlines
   const [activeCategory, setActiveCategory] = useState("General");
   const [headlines, setHeadlines] = useState<Article[]>([]);
@@ -93,7 +93,7 @@ export function FeedClient() {
   useEffect(() => {
     if (activeTab !== "parati") return;
     let isMounted = true;
-    
+
     async function loadPersonalized() {
       setLoadingPersonalized(true);
       try {
@@ -108,7 +108,7 @@ export function FeedClient() {
         if (isMounted) setLoadingPersonalized(false);
       }
     }
-    
+
     if (personalized.length === 0) loadPersonalized();
     return () => { isMounted = false; };
   }, [activeTab]);
@@ -117,7 +117,7 @@ export function FeedClient() {
   useEffect(() => {
     if (activeTab !== "favoritos") return;
     let isMounted = true;
-    
+
     async function loadFavs() {
       setLoadingFavorites(true);
       try {
@@ -137,7 +137,7 @@ export function FeedClient() {
         if (isMounted) setLoadingFavorites(false);
       }
     }
-    
+
     loadFavs();
     return () => { isMounted = false; };
   }, [activeTab]);
@@ -146,7 +146,7 @@ export function FeedClient() {
   useEffect(() => {
     if (activeTab !== "historial") return;
     let isMounted = true;
-    
+
     async function loadHist() {
       setLoadingHistory(true);
       try {
@@ -161,7 +161,7 @@ export function FeedClient() {
         if (isMounted) setLoadingHistory(false);
       }
     }
-    
+
     loadHist();
     return () => { isMounted = false; };
   }, [activeTab]);
@@ -215,9 +215,9 @@ export function FeedClient() {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {articles.map((article) => (
-          <ArticleCard 
-            key={article.id} 
-            article={article} 
+          <ArticleCard
+            key={article.id}
+            article={article}
             initialIsFavorite={interactions[article.url]?.isFavorite || false}
             onToggleFavorite={(isFavorite) => handleToggleFavorite(article.url, isFavorite)}
           />
@@ -228,9 +228,9 @@ export function FeedClient() {
 
   return (
     <div className="space-y-6">
-      <Tabs defaultValue="titulares" onValueChange={setActiveTab}>
-        <div className="flex overflow-x-auto scrollbar-hide mb-6 border-b">
-          <TabsList className="bg-transparent border-0 h-auto p-0 mb-[-1px]">
+      <Tabs defaultValue="titulares" onValueChange={setActiveTab} className="flex flex-col w-full">
+        <div className="w-full overflow-x-auto scrollbar-hide mb-6 border-b">
+          <TabsList className="flex w-max min-w-full bg-transparent border-0 p-0 mb-[-1px] justify-start">
             <TabsTrigger value="titulares" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-2">Titulares</TabsTrigger>
             <TabsTrigger value="parati" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-2">Para Ti</TabsTrigger>
             <TabsTrigger value="busqueda" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-2">Búsqueda</TabsTrigger>
@@ -239,7 +239,7 @@ export function FeedClient() {
           </TabsList>
         </div>
 
-        <TabsContent value="titulares" className="space-y-6 mt-0">
+        <TabsContent value="titulares" className="space-y-6 mt-0 w-full focus-visible:outline-none">
           <div className="flex overflow-x-auto pb-2 space-x-2 scrollbar-hide">
             {CATEGORIES.map((cat) => (
               <Button
@@ -255,11 +255,11 @@ export function FeedClient() {
           {renderArticleGrid(headlines, loadingHeadlines, "No se encontraron titulares para esta categoría.")}
         </TabsContent>
 
-        <TabsContent value="parati" className="space-y-6 mt-0">
+        <TabsContent value="parati" className="space-y-6 mt-0 w-full focus-visible:outline-none">
           {renderArticleGrid(personalized, loadingPersonalized, "No se encontraron noticias. Revisa tus tópicos de interés en tu perfil.")}
         </TabsContent>
 
-        <TabsContent value="busqueda" className="space-y-6 mt-0">
+        <TabsContent value="busqueda" className="space-y-6 mt-0 w-full focus-visible:outline-none">
           <form onSubmit={handleSearch} className="flex gap-2 mb-6">
             <Input
               type="text"
@@ -273,7 +273,7 @@ export function FeedClient() {
               <span className="ml-2 hidden sm:inline">Buscar</span>
             </Button>
           </form>
-          
+
           {hasSearched ? (
             renderArticleGrid(searchResults, loadingSearch, "No se encontraron resultados para tu búsqueda.")
           ) : (
@@ -284,11 +284,11 @@ export function FeedClient() {
           )}
         </TabsContent>
 
-        <TabsContent value="favoritos" className="space-y-6 mt-0">
+        <TabsContent value="favoritos" className="space-y-6 mt-0 w-full focus-visible:outline-none">
           {renderArticleGrid(favorites, loadingFavorites, "Aún no has guardado ningún artículo favorito.")}
         </TabsContent>
 
-        <TabsContent value="historial" className="space-y-6 mt-0">
+        <TabsContent value="historial" className="space-y-6 mt-0 w-full focus-visible:outline-none">
           {renderArticleGrid(history, loadingHistory, "Aún no has leído ningún artículo.")}
         </TabsContent>
       </Tabs>
