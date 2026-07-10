@@ -31,3 +31,25 @@ export async function completeOnboarding(topics: string[]) {
 
   redirect("/");
 }
+
+export async function getUserTopics(): Promise<string[]> {
+  const { userId } = await auth();
+  if (!userId) return [];
+
+  const user = await prisma.user.findUnique({
+    where: { clerkUserId: userId },
+    select: { topicsOfInterest: true }
+  });
+
+  return user?.topicsOfInterest || [];
+}
+
+export async function updateUserTopics(topics: string[]) {
+  const { userId } = await auth();
+  if (!userId) throw new Error("Unauthorized");
+
+  await prisma.user.update({
+    where: { clerkUserId: userId },
+    data: { topicsOfInterest: topics }
+  });
+}

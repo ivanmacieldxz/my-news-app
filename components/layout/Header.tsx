@@ -20,7 +20,12 @@ export async function Header() {
         <div className="flex items-center space-x-4">
           <ThemeToggle />
           {userId ? (
-            <UserButton />
+            <div className="flex items-center space-x-4">
+              <Link href="/profile" className="text-sm font-medium hover:underline">
+                Mi Perfil
+              </Link>
+              <UserButton />
+            </div>
           ) : (
             <SignInButton mode="modal">
               <Button variant="default" size="sm" className="rounded-full">Ingresar</Button>
