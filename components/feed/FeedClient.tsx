@@ -243,8 +243,8 @@ export function FeedClient({ isLoggedIn = false }: FeedClientProps) {
   return (
     <div className="space-y-6">
       <Tabs defaultValue="titulares" onValueChange={setActiveTab} className="flex flex-col w-full">
-        <div className="w-full overflow-x-auto overflow-y-hidden scrollbar-hide mb-6 border-b">
-          <TabsList className="flex w-max min-w-full bg-transparent border-0 p-0 mb-[-1px] justify-start h-12 items-end">
+        <div className="w-full overflow-x-auto overflow-y-hidden scrollbar-hide mb-6 border-b pt-1 pb-[1px]">
+          <TabsList className="flex w-max min-w-full bg-transparent border-0 p-0 mb-[-1px] justify-start h-auto">
             <TabsTrigger value="titulares" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-2 h-10">Titulares</TabsTrigger>
             <TabsTrigger value="parati" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-2 h-10">Para Ti</TabsTrigger>
             <TabsTrigger value="busqueda" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-2 h-10">Búsqueda</TabsTrigger>
@@ -270,8 +270,8 @@ export function FeedClient({ isLoggedIn = false }: FeedClientProps) {
         </TabsContent>
 
         <TabsContent value="parati" className="space-y-6 mt-0 w-full focus-visible:outline-none">
-          {!isLoggedIn 
-            ? renderAuthRequiredMessage("Feed Personalizado", "Inicia sesión para configurar tus tópicos de interés y descubrir noticias curadas especialmente para ti.") 
+          {!isLoggedIn
+            ? renderAuthRequiredMessage("Feed Personalizado", "Inicia sesión para configurar tus tópicos de interés y descubrir noticias curadas especialmente para ti.")
             : renderArticleGrid(personalized, loadingPersonalized, "No se encontraron noticias. Revisa tus tópicos de interés en tu perfil.")}
         </TabsContent>
 
@@ -301,13 +301,13 @@ export function FeedClient({ isLoggedIn = false }: FeedClientProps) {
         </TabsContent>
 
         <TabsContent value="favoritos" className="space-y-6 mt-0 w-full focus-visible:outline-none">
-          {!isLoggedIn 
+          {!isLoggedIn
             ? renderAuthRequiredMessage("Tus Favoritos", "Inicia sesión para poder guardar noticias y leerlas más tarde en cualquier dispositivo.")
             : renderArticleGrid(favorites, loadingFavorites, "Aún no has guardado ningún artículo favorito.")}
         </TabsContent>
 
         <TabsContent value="historial" className="space-y-6 mt-0 w-full focus-visible:outline-none">
-          {!isLoggedIn 
+          {!isLoggedIn
             ? renderAuthRequiredMessage("Historial de Lectura", "Inicia sesión para llevar un registro automático de todos los artículos que has leído.")
             : renderArticleGrid(history, loadingHistory, "Aún no has leído ningún artículo.")}
         </TabsContent>
