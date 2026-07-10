@@ -3,11 +3,12 @@
 import { useState, useEffect } from "react";
 import { Article } from "@/domain/entities/Article";
 import { fetchTopHeadlines, fetchPersonalizedFeed, searchArticles } from "@/app/actions/news";
+import { getFavorites, getReadingHistory, getArticleInteractions } from "@/app/actions/reading";
 import { ArticleCard } from "./ArticleCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Loader2Icon, SearchIcon } from "lucide-react";
+import { Loader2Icon, SearchIcon, Bookmark, History } from "lucide-react";
 import { toast } from "sonner";
 
 const CATEGORIES = [
@@ -38,6 +39,34 @@ export function FeedClient() {
   const [loadingSearch, setLoadingSearch] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
 
+  // States for Favorites & History
+  const [favorites, setFavorites] = useState<Article[]>([]);
+  const [loadingFavorites, setLoadingFavorites] = useState(false);
+  const [history, setHistory] = useState<Article[]>([]);
+  const [loadingHistory, setLoadingHistory] = useState(false);
+
+  // Interactions mapping: articleId -> { isFavorite, readAt }
+  const [interactions, setInteractions] = useState<Record<string, { isFavorite: boolean; readAt: Date | null }>>({});
+
+  // Helper to load interactions for a list of articles
+  const loadInteractions = async (articles: Article[]) => {
+    if (articles.length === 0) return;
+    try {
+      const urls = articles.map(a => a.url);
+      const data = await getArticleInteractions(urls);
+      const newInteractions = { ...interactions };
+      data.forEach(interaction => {
+        newInteractions[interaction.articleId] = {
+          isFavorite: interaction.isFavorite,
+          readAt: interaction.readAt
+        };
+      });
+      setInteractions(newInteractions);
+    } catch (e) {
+      console.error("Failed to load interactions", e);
+    }
+  };
+
   // Load Top Headlines
   useEffect(() => {
     let isMounted = true;
@@ -46,7 +75,10 @@ export function FeedClient() {
       try {
         const queryCategory = activeCategory === "General" ? undefined : activeCategory.toLowerCase();
         const data = await fetchTopHeadlines(queryCategory);
-        if (isMounted) setHeadlines(data);
+        if (isMounted) {
+          setHeadlines(data);
+          loadInteractions(data);
+        }
       } catch (error) {
         if (isMounted) toast.error("Error al cargar las noticias");
       } finally {
@@ -66,7 +98,10 @@ export function FeedClient() {
       setLoadingPersonalized(true);
       try {
         const data = await fetchPersonalizedFeed();
-        if (isMounted) setPersonalized(data);
+        if (isMounted) {
+          setPersonalized(data);
+          loadInteractions(data);
+        }
       } catch (error) {
         if (isMounted) toast.error("Error al cargar tu feed personalizado");
       } finally {
@@ -74,10 +109,60 @@ export function FeedClient() {
       }
     }
     
-    // Only load if empty
-    if (personalized.length === 0) {
-      loadPersonalized();
+    if (personalized.length === 0) loadPersonalized();
+    return () => { isMounted = false; };
+  }, [activeTab]);
+
+  // Load Favorites
+  useEffect(() => {
+    if (activeTab !== "favoritos") return;
+    let isMounted = true;
+    
+    async function loadFavs() {
+      setLoadingFavorites(true);
+      try {
+        const data = await getFavorites();
+        if (isMounted) {
+          setFavorites(data);
+          // By definition, favorites are favorites
+          const newInteractions = { ...interactions };
+          data.forEach(a => {
+            newInteractions[a.url] = { isFavorite: true, readAt: interactions[a.url]?.readAt || null };
+          });
+          setInteractions(newInteractions);
+        }
+      } catch (error) {
+        if (isMounted) toast.error("Error al cargar favoritos");
+      } finally {
+        if (isMounted) setLoadingFavorites(false);
+      }
     }
+    
+    loadFavs();
+    return () => { isMounted = false; };
+  }, [activeTab]);
+
+  // Load History
+  useEffect(() => {
+    if (activeTab !== "historial") return;
+    let isMounted = true;
+    
+    async function loadHist() {
+      setLoadingHistory(true);
+      try {
+        const data = await getReadingHistory();
+        if (isMounted) {
+          setHistory(data);
+          loadInteractions(data);
+        }
+      } catch (error) {
+        if (isMounted) toast.error("Error al cargar historial");
+      } finally {
+        if (isMounted) setLoadingHistory(false);
+      }
+    }
+    
+    loadHist();
     return () => { isMounted = false; };
   }, [activeTab]);
 
@@ -90,10 +175,22 @@ export function FeedClient() {
     try {
       const data = await searchArticles(searchQuery);
       setSearchResults(data);
+      loadInteractions(data);
     } catch (error) {
       toast.error("Error al buscar noticias");
     } finally {
       setLoadingSearch(false);
+    }
+  };
+
+  const handleToggleFavorite = (articleId: string, isFavorite: boolean) => {
+    setInteractions(prev => ({
+      ...prev,
+      [articleId]: { ...prev[articleId], isFavorite }
+    }));
+    // If we're on the favorites tab and removing, we could optimistic UI remove it
+    if (!isFavorite && activeTab === "favoritos") {
+      setFavorites(prev => prev.filter(a => a.url !== articleId));
     }
   };
 
@@ -118,7 +215,12 @@ export function FeedClient() {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {articles.map((article) => (
-          <ArticleCard key={article.id} article={article} />
+          <ArticleCard 
+            key={article.id} 
+            article={article} 
+            initialIsFavorite={interactions[article.url]?.isFavorite || false}
+            onToggleFavorite={(isFavorite) => handleToggleFavorite(article.url, isFavorite)}
+          />
         ))}
       </div>
     );
@@ -127,11 +229,15 @@ export function FeedClient() {
   return (
     <div className="space-y-6">
       <Tabs defaultValue="titulares" onValueChange={setActiveTab}>
-        <TabsList className="mb-6">
-          <TabsTrigger value="titulares">Titulares</TabsTrigger>
-          <TabsTrigger value="parati">Para Ti</TabsTrigger>
-          <TabsTrigger value="busqueda">Búsqueda</TabsTrigger>
-        </TabsList>
+        <div className="flex overflow-x-auto scrollbar-hide mb-6 border-b">
+          <TabsList className="bg-transparent border-0 h-auto p-0 mb-[-1px]">
+            <TabsTrigger value="titulares" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-2">Titulares</TabsTrigger>
+            <TabsTrigger value="parati" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-2">Para Ti</TabsTrigger>
+            <TabsTrigger value="busqueda" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-2">Búsqueda</TabsTrigger>
+            <TabsTrigger value="favoritos" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-2">Favoritos</TabsTrigger>
+            <TabsTrigger value="historial" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-2">Historial</TabsTrigger>
+          </TabsList>
+        </div>
 
         <TabsContent value="titulares" className="space-y-6 mt-0">
           <div className="flex overflow-x-auto pb-2 space-x-2 scrollbar-hide">
@@ -176,6 +282,14 @@ export function FeedClient() {
               <p>Ingresa una palabra clave para buscar noticias.</p>
             </div>
           )}
+        </TabsContent>
+
+        <TabsContent value="favoritos" className="space-y-6 mt-0">
+          {renderArticleGrid(favorites, loadingFavorites, "Aún no has guardado ningún artículo favorito.")}
+        </TabsContent>
+
+        <TabsContent value="historial" className="space-y-6 mt-0">
+          {renderArticleGrid(history, loadingHistory, "Aún no has leído ningún artículo.")}
         </TabsContent>
       </Tabs>
     </div>

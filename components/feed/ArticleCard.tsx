@@ -7,14 +7,19 @@ import { ExternalLink, Languages, Heart, Bookmark } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { translateText } from "@/app/actions/news";
+import { toggleFavorite, markAsRead } from "@/app/actions/reading";
 
 interface ArticleCardProps {
   article: Article;
+  initialIsFavorite?: boolean;
+  onToggleFavorite?: (isFavorite: boolean) => void;
 }
 
-export function ArticleCard({ article }: ArticleCardProps) {
+export function ArticleCard({ article, initialIsFavorite = false, onToggleFavorite }: ArticleCardProps) {
   const [translatedTitle, setTranslatedTitle] = useState<string | null>(null);
   const [translating, setTranslating] = useState(false);
+  const [isFavorite, setIsFavorite] = useState(initialIsFavorite);
+  const [togglingFav, setTogglingFav] = useState(false);
 
   const handleTranslate = async () => {
     if (translatedTitle) return; // Already translated
@@ -29,6 +34,32 @@ export function ArticleCard({ article }: ArticleCardProps) {
     } finally {
       setTranslating(false);
     }
+  };
+
+  const handleToggleFavorite = async () => {
+    setTogglingFav(true);
+    // Optimistic UI update
+    const newFav = !isFavorite;
+    setIsFavorite(newFav);
+    onToggleFavorite?.(newFav);
+
+    try {
+      await toggleFavorite(article);
+      toast.success(newFav ? "Agregado a favoritos" : "Eliminado de favoritos");
+    } catch (error) {
+      // Revert on error
+      setIsFavorite(!newFav);
+      onToggleFavorite?.(!newFav);
+      toast.error("Error al actualizar favoritos. Probablemente necesites iniciar sesión.");
+    } finally {
+      setTogglingFav(false);
+    }
+  };
+
+  const handleRead = () => {
+    markAsRead(article).catch(() => {
+      // Ignore errors silently for read tracking
+    });
   };
 
   return (
@@ -77,14 +108,21 @@ export function ArticleCard({ article }: ArticleCardProps) {
           >
             <Languages className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="icon" title="Guardar en favoritos">
-            <Heart className="h-4 w-4" />
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            onClick={handleToggleFavorite}
+            disabled={togglingFav}
+            title={isFavorite ? "Quitar de favoritos" : "Guardar en favoritos"}
+          >
+            <Heart className={`h-4 w-4 ${isFavorite ? 'fill-red-500 text-red-500' : ''}`} />
           </Button>
         </div>
         <a
           href={article.url}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={handleRead}
           className={buttonVariants({ variant: "default", size: "sm" })}
         >
           Leer más
